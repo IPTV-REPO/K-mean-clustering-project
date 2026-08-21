@@ -2,7 +2,7 @@ import numpy as np
 from sklearn.metrics import davies_bouldin_score
 from sklearn.cluster import MiniBatchKMeans
 from kneed import KneeLocator
-from preprocessor import load_and_preprocess
+
 
 def evaluate_elbow(k_values,inertia_scores):
     kl=KneeLocator(k_values, inertia_scores, curve="convex", direction="decreasing")
@@ -75,7 +75,8 @@ def train_kmeans(matrix, k_values):
 
 
 if __name__ == "__main__":
-    matrix, original_shape = load_and_preprocess("C:/Users/HP/Documents/kraya/project/K-means-MLops/data/beach.jpg")
+    rng = np.random.default_rng(42)
+    matrix = rng.random((1000, 3), dtype=np.float32)
     candidate_k_values = [4, 6, 8, 10, 12, 14, 16, 18, 20]
     metrics, train_model = train_kmeans(matrix, candidate_k_values)
     print(metrics)
