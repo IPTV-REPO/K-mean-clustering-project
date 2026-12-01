@@ -1,4 +1,10 @@
 data/
 __pycache__/
+.pytest_cache/
 .vscode/
 .env
+.terraform/
+*.tfstate
+*.tfstate.*
+*.auto.tfvars
+tfplan*
