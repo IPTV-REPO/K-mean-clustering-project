@@ -185,19 +185,27 @@ metrics_dict = {
 ### 6.3 Sample outputs and evaluation visuals
 
 | Original image | Compressed image (`k = <optimal_k>`) |
+| Original image | Compressed image (`k = 8`) |
 | --- | --- |
- <img width="500" height="504" alt="Original sample image 4" src="https://github.com/user-attachments/assets/a30f8024-8ada-4f48-a9b0-c22cb94047a1" /> |<img width="496" height="500" alt="Compressed sample image compressed_4" src="https://github.com/user-attachments/assets/fa137502-8b23-47b9-9a2b-5cd95e2c4845" /> 
+| <img width="500" height="504" alt="Original sample image 4" src="https://github.com/user-attachments/assets/a30f8024-8ada-4f48-a9b0-c22cb94047a1" /> | <img width="496" height="500" alt="Compressed sample image compressed_4" src="https://github.com/user-attachments/assets/fa137502-8b23-47b9-9a2b-5cd95e2c4845" /> |
 
-
-
-- **Compression summary:** Mention original vs. compressed size/palette reduction and the `optimal_k` selected for this sample.
+- **Compression summary:** Compare the original (`4.webp`) vs. compressed (`compressed_4.webp`) file size/palette reduction and note that `optimal_k = 8` was selected for this sample.
 
 | Evaluation curves | 3D cluster visualization |
-|---|---|
-<img width="1000" height="400" alt="4_curves" src="https://github.com/user-attachments/assets/fa6dc60d-cd78-42e3-8f57-f302f560d3e6" /> | <img width="640" height="480" alt="4_3d_clusters" src="https://github.com/user-attachments/assets/7d81de43-4ebf-4d00-a96d-13161de72fae" />
- 
+| --- | --- |
+| <img width="1000" height="400" alt="4_curves" src="https://github.com/user-attachments/assets/fa6dc60d-cd78-42e3-8f57-f302f560d3e6" /> | <img width="640" height="480" alt="4_3d_clusters" src="https://github.com/user-attachments/assets/7d81de43-4ebf-4d00-a96d-13161de72fae" /> |
 
-- **Metrics context:** Briefly note what `elbow_k`, `davies_bouldin_k`, `agreed`, and `min_davies_bouldin_score` show on this sample.
+| Metric key | Sample `4.webp` value | Notes / interpretation |
+| --- | --- | --- |
+| `elbow_k` | `10` | Elbow inflection on inertia curve |
+| `davies_bouldin_k` | `4` | Lowest Davies-Bouldin score on curve |
+| `agreed` | `false` | `elbow_k` and `davies_bouldin_k` differ |
+| `optimal_k` | `8` | Selected cluster count (`>= 6` floor) |
+| `min_davies_bouldin_score` | `~0.706` | Approximate minimum score at `k = 4` |
+| `inertia_scores` | `[~0.0148, ~0.0091, ~0.0073, ~0.0058, ~0.0049, ~0.0043, ~0.0038, ~0.0033, ~0.0030]` | Approx. inertia across `k = 4, 6, 8, 10, 12, 14, 16, 18, 20` |
+| `db_scores` | `[~0.706, ~0.800, ~0.818, ~0.890, ~0.906, ~0.910, ~0.911, ~0.866, ~0.905]` | Approx. DB scores across `k = 4, 6, 8, 10, 12, 14, 16, 18, 20`[cite: 1, 2, 3, 4]
+
+- **Metrics context:** Briefly note what `elbow_k` (`10`), `davies_bouldin_k` (`4`), `agreed` (`false`), and `min_davies_bouldin_score` (`~0.706`) show on this sample, and remind readers if array values were read visually from the plot rather than copied from the saved JSON report.
 ---
 
 ## 7. Containerization, CloudWatch and Architecture Comparison
