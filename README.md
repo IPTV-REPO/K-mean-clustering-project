@@ -8,7 +8,6 @@ An MLOps and cloud learning project: K-means color quantization with automatic c
 ![Terraform](https://img.shields.io/badge/Terraform-IaC-7B42BC?style=flat-square&logo=terraform&logoColor=white)
 ![AWS](https://img.shields.io/badge/AWS-eu--west--3-FF9900?style=flat-square&logo=amazonwebservices&logoColor=white)
 
-> **Scope.** This is a learning project built over about two months. It is not a production system. This document states which parts are implemented and tested, which are managed by Terraform, and which were configured manually in the AWS Console.
 
 ## Contents
 
@@ -27,7 +26,7 @@ An MLOps and cloud learning project: K-means color quantization with automatic c
 
 This project is intended to:
 
-- Build a modular K-means image color compression pipeline and verify it with tests, including edge cases.
+- Build a modular K-means image color compression pipeline and verify it with tests.
 - Select the number of colors automatically, by combining the elbow method and the Davies-Bouldin index under a documented rule.
 - Package the pipeline as a container that reads images from S3 and writes the compressed image, plots, and a metrics report back to S3.
 - Explore event-driven execution on AWS (S3, Lambda, ECS Fargate, CloudWatch).
