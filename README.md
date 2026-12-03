@@ -1,12 +1,17 @@
-# K-Means Image Color Compression
+<div align="center">
 
-An MLOps and cloud learning project: K-means color quantization with automatic cluster selection, packaged as a containerized S3 worker, with core AWS infrastructure managed in Terraform.
+<h1>K-Means Image Color Compression</h1>
 
-![Python](https://img.shields.io/badge/Python-3.12-3776AB?style=flat-square&logo=python&logoColor=white)
-![scikit-learn](https://img.shields.io/badge/scikit--learn-MiniBatchKMeans-F7931E?style=flat-square&logo=scikitlearn&logoColor=white)
-![Docker](https://img.shields.io/badge/Docker-containerized-2496ED?style=flat-square&logo=docker&logoColor=white)
-![Terraform](https://img.shields.io/badge/Terraform-IaC-7B42BC?style=flat-square&logo=terraform&logoColor=white)
-![AWS](https://img.shields.io/badge/AWS-eu--west--3-FF9900?style=flat-square&logo=amazonwebservices&logoColor=white)
+<p>An MLOps and cloud learning project: K-means color quantization with automatic cluster selection, packaged as a containerized S3 worker, with core AWS infrastructure managed in Terraform.</p>
+
+<img src="https://img.shields.io/badge/Python-3.12-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python">
+<img src="https://img.shields.io/badge/scikit--learn-MiniBatchKMeans-F7931E?style=flat-square&logo=scikitlearn&logoColor=white" alt="scikit-learn">
+<img src="https://img.shields.io/badge/Docker-containerized-2496ED?style=flat-square&logo=docker&logoColor=white" alt="Docker">
+<img src="https://img.shields.io/badge/Terraform-IaC-7B42BC?style=flat-square&logo=terraform&logoColor=white" alt="Terraform">
+<img src="https://img.shields.io/badge/AWS-eu--west--3-FF9900?style=flat-square&logo=amazonwebservices&logoColor=white" alt="AWS">
+
+</div>
+
 
 
 ## Contents
@@ -44,19 +49,22 @@ The pipeline compresses and quantizes images by reducing them to `k` representat
 
 ```mermaid
 flowchart LR
-    A["1. Python core<br/>and tests"] --> B["2. Docker and<br/>AWS Console exploration"]
-    B --> C["3. Terraform IaC"]
-    C -.->|next| D["Codify the S3 / Lambda / ECS flow"]
+    A["1. Python core<br/>and tests"] --> B["2. Docker<br/>containerization"]
+    B --> C["3. AWS exploration<br/>(Console & S3 flow)"]
+    C --> D["4. Terraform IaC<br/>(S3, IAM, EC2)"]
+    D -.->|next| E["Codify S3 / Lambda /<br/>ECS flow in Terraform"]
 
     classDef python fill:#3776AB,stroke:#285A85,color:#fff
     classDef docker fill:#2496ED,stroke:#1A73BA,color:#fff
+    classDef aws fill:#FF9900,stroke:#141920,color:#141920
     classDef terraform fill:#7B42BC,stroke:#5E3192,color:#fff
     classDef next fill:#FFF4E0,stroke:#F5A623,color:#7A4B00,stroke-dasharray:5 4
 
     class A python
     class B docker
-    class C terraform
-    class D next
+    class C aws
+    class D terraform
+    class E next
 ```
 
 1. **Python core and tests.** The modular compression and cluster-selection pipeline was built and verified locally first.
@@ -270,6 +278,18 @@ flowchart LR
     E --> S2[("S3 output bucket<br/>images/ · plots/ · metrics/")]
     L -.->|logs| CW["CloudWatch"]
     E -.->|logs| CW
+
+    classDef user fill:#545B64,stroke:#3B4048,color:#fff
+    classDef s3 fill:#3F8624,stroke:#2D6318,color:#fff
+    classDef lambda fill:#ED7100,stroke:#B35400,color:#fff
+    classDef ecs fill:#2496ED,stroke:#1A73BA,color:#fff
+    classDef cw fill:#E7157B,stroke:#B30F5F,color:#fff
+
+    class U user
+    class S1,S2 s3
+    class L lambda
+    class E ecs
+    class CW cw
 ```
 
 1. An image is uploaded to the S3 input bucket.
