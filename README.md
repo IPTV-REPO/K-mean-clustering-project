@@ -186,7 +186,7 @@ metrics_dict = {
 
 | Original image | Compressed image (`k = <optimal_k>`) |
 | --- | --- |
-| <img width="500" height="504" alt="Original sample image 4" src="https://github.com/user-attachments/assets/a30f8024-8ada-4f48-a9b0-c22cb94047a1" /> | <img width="496" height="500" alt="Compressed sample image compressed_4" src="https://github.com/user-attachments/assets/fa137502-8b23-47b9-9a2b-5cd95e2c4845" /> |
+ <img width="500" height="504" alt="Original sample image 4" src="https://github.com/user-attachments/assets/a30f8024-8ada-4f48-a9b0-c22cb94047a1" /> <img width="496" height="500" alt="Compressed sample image compressed_4" src="https://github.com/user-attachments/assets/fa137502-8b23-47b9-9a2b-5cd95e2c4845" /> 
 
 
 
