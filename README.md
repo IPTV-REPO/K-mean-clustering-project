@@ -138,6 +138,12 @@ flowchart TD
     E --> F["images/compressed_&lt;filename&gt;"]
     E --> G["plots/&lt;plot_file.name&gt;"]
     E --> H["metrics/&lt;stem&gt;_report.json"]
+
+    classDef start fill:#1F6FEB,stroke:#1558BD,color:#fff
+    classDef decision fill:#F5A623,stroke:#C77F0A,color:#1a1a1a
+    classDef error fill:#D64545,stroke:#A83232,color:#fff
+    classDef s3op fill:#3F8624,stroke:#2D6318,color:#fff
+    classDef process fill:#7B42BC,stroke:#5E3192,color:#fff
 ```
 
 Each execution uses its own isolated temporary directory, and S3 access goes through `boto3`.
