@@ -199,7 +199,7 @@ Each execution uses its own isolated temporary directory, and S3 access goes thr
 | `elbow_k == db_k` | `selected_k = elbow_k`, `agreed = True` |
 | They disagree | `agreed = False`; compute `target_k = (elbow_k + db_k) / 2.0`, find the candidate(s) in `k_values` closest to `target_k`, and pick `max(closest_candidates)` |
 
-A minimum floor is then applied: `optimal_k = max(selected_k, 6)`. The final `MiniBatchKMeans` model is fitted on the complete image pixel matrix.
+The final `MiniBatchKMeans` model is fitted on the complete image pixel matrix.
 
 **Returned values.** The pipeline returns the reconstructed image(s), the plots, and a `metrics_dict`:
 
