@@ -194,9 +194,8 @@ metrics_dict = {
 
 | Evaluation curves | 3D cluster visualization |
 |---|---|
-| <img width="1000" height="400" alt="4_curves" src="https://github.com/user-attachments/assets/fa6dc60d-cd78-42e3-8f57-f302f560d3e6" />
- | <img width="640" height="480" alt="4_3d_clusters" src="https://github.com/user-attachments/assets/7d81de43-4ebf-4d00-a96d-13161de72fae" />
- |
+<img width="1000" height="400" alt="4_curves" src="https://github.com/user-attachments/assets/fa6dc60d-cd78-42e3-8f57-f302f560d3e6" /> | <img width="640" height="480" alt="4_3d_clusters" src="https://github.com/user-attachments/assets/7d81de43-4ebf-4d00-a96d-13161de72fae" />
+ 
 
 - **Metrics context:** Briefly note what `elbow_k`, `davies_bouldin_k`, `agreed`, and `min_davies_bouldin_score` show on this sample.
 ---
