@@ -186,7 +186,9 @@ metrics_dict = {
 
 | Original image | Compressed image (`k = <optimal_k>`) |
 |---|---|
-| ![Original image]("C:\Users\HP\Documents\kraya\project\K-means-MLops\data\raw\4.webp") | ![Compressed image]("C:\Users\HP\Documents\kraya\project\K-means-MLops\data\compressed\compressed_4.webp") |
+| Original image | Compressed image |
+| --- | --- |
+| <img width="640" alt="Original sample image" src="https://github.com/user-attachments/assets/fdbd0b92-d2ea-469c-93dd-ec7bd9b81ffc" /> | <img width="640" alt="Compressed sample image" src="YOUR_SECOND_GITHUB_ATTACHMENT_URL" /> |
 
 - **Compression summary:** Mention original vs. compressed size/palette reduction and the `optimal_k` selected for this sample.
 
