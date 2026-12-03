@@ -47,6 +47,16 @@ flowchart LR
     A["1. Python core<br/>and tests"] --> B["2. Docker and<br/>AWS Console exploration"]
     B --> C["3. Terraform IaC"]
     C -.->|next| D["Codify the S3 / Lambda / ECS flow"]
+
+    classDef python fill:#3776AB,stroke:#285A85,color:#fff
+    classDef docker fill:#2496ED,stroke:#1A73BA,color:#fff
+    classDef terraform fill:#7B42BC,stroke:#5E3192,color:#fff
+    classDef next fill:#FFF4E0,stroke:#F5A623,color:#7A4B00,stroke-dasharray:5 4
+
+    class A python
+    class B docker
+    class C terraform
+    class D next
 ```
 
 1. **Python core and tests.** The modular compression and cluster-selection pipeline was built and verified locally first.
@@ -144,6 +154,14 @@ flowchart TD
     classDef error fill:#D64545,stroke:#A83232,color:#fff
     classDef s3op fill:#3F8624,stroke:#2D6318,color:#fff
     classDef process fill:#7B42BC,stroke:#5E3192,color:#fff
+    classDef output fill:#0F9D8F,stroke:#0B7A6F,color:#fff
+
+    class A start
+    class B decision
+    class X error
+    class C,E s3op
+    class D process
+    class F,G,H output
 ```
 
 Each execution uses its own isolated temporary directory, and S3 access goes through `boto3`.
