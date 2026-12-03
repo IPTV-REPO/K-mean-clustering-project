@@ -12,16 +12,32 @@ An MLOps and cloud learning project: K-means color quantization with automatic c
 
 ## Contents
 
-1. [Project Overview](#1-project-overview)
-2. [Model, Worker and Python Pipeline](#2-model-worker-and-python-pipeline)
-3. [Containerization, CloudWatch and Architecture Comparison](#3-containerization-cloudwatch-and-architecture-comparison)
-4. [Security, Repository Hygiene and Conclusion](#4-security-repository-hygiene-and-conclusion)
+1. [Goals](#1-goals)
+2. [Project Overview](#2-project-overview)
+3. [Tech Stack](#3-tech-stack)
+4. [Folder Structure](#4-folder-structure)
+5. [How It Works](#5-how-it-works)
+6. [Model, Worker and Python Pipeline](#6-model-worker-and-python-pipeline)
+7. [Containerization, CloudWatch and Architecture Comparison](#7-containerization-cloudwatch-and-architecture-comparison)
+8. [Security, Repository Hygiene and Conclusion](#8-security-repository-hygiene-and-conclusion)
 
 ---
 
-## 1. Project Overview
+## 1. Goals
 
-The goal is to compress and quantize images by reducing them to `k` representative colors, evaluate which cluster count works best, and explore running the workload in the cloud.
+This project is intended to:
+
+- Build a modular K-means image color compression pipeline and verify it with tests, including edge cases.
+- Select the number of colors automatically, by combining the elbow method and the Davies-Bouldin index under a documented rule.
+- Package the pipeline as a container that reads images from S3 and writes the compressed image, plots, and a metrics report back to S3.
+- Explore event-driven execution on AWS (S3, Lambda, ECS Fargate, CloudWatch).
+- Practice infrastructure as code by managing core AWS infrastructure in Terraform, with reproducible provisioning and teardown.
+
+---
+
+## 2. Project Overview
+
+The pipeline compresses and quantizes images by reducing them to `k` representative colors and evaluates which cluster count works best. It runs locally, in a container, and as part of AWS infrastructure explored in two ways: manually in the Console, and through Terraform.
 
 ### Status at a glance
 
@@ -41,31 +57,9 @@ flowchart LR
     C -.->|next| D["Codify the S3 / Lambda / ECS flow"]
 ```
 
-**1. Python core and tests.** The modular compression and cluster-selection pipeline was built and verified locally first:
-
-| File | Responsibility |
-|---|---|
-| `preprocessor.py` | Image loading and pixel-matrix preparation |
-| `model.py` | Clustering, `k` evaluation and selection |
-| `reconstructor.py` | Rebuilding the compressed image from cluster centers |
-| `visualizer.py` | Metric plots |
-| `main.py` | Entry point and S3 worker |
-| `tests/` | Edge cases, integration, model, and preprocessing tests |
-
-**2. Docker and AWS Console exploration.** The workload was containerized (`Dockerfile`, `.dockerignore`, `requirements.txt`). Cloud orchestration was then configured manually in the AWS Console: S3 buckets, ECR, ECS Fargate, Lambda event triggers, IAM roles, and CloudWatch.
-
-**3. Terraform IaC (`terraform/`).** Core infrastructure in `eu-west-3` was codified to provision and tear down S3 buckets, IAM roles and policies, security groups, and an EC2 worker:
-
-```text
-terraform/
-├── providers.tf
-├── variables.tf
-├── terraform.tfvars
-├── .terraform.lock.hcl
-├── s3.tf
-├── iam.tf
-└── ec2.tf
-```
+1. **Python core and tests.** The modular compression and cluster-selection pipeline was built and verified locally first.
+2. **Docker and AWS Console exploration.** The workload was containerized. Cloud orchestration was then configured manually in the AWS Console: S3 buckets, ECR, ECS Fargate, Lambda event triggers, IAM roles, and CloudWatch.
+3. **Terraform IaC.** Core infrastructure in `eu-west-3` was codified to provision and tear down S3 buckets, IAM roles and policies, security groups, and an EC2 worker.
 
 ### Transparency
 
@@ -77,9 +71,61 @@ terraform/
 
 ---
 
-## 2. Model, Worker and Python Pipeline
+## 3. Tech Stack
 
-### 2.1 Image compression worker (`main.py`)
+| Layer | Technology | Used for |
+|---|---|---|
+| Language | Python 3.12 | Pipeline and worker |
+| Machine learning | scikit-learn (`MiniBatchKMeans`, `davies_bouldin_score`) | Clustering and cluster-count evaluation |
+| Visualization | Matplotlib (`Agg` backend) | Headless metric plots |
+| AWS SDK | boto3 | S3 download and upload in `main.py` |
+| Containers | Docker | Packaging the worker |
+| Infrastructure as code | Terraform (`eu-west-3`) | S3, IAM, security groups, EC2 worker |
+| AWS services (Terraform) | S3, IAM, EC2 | Storage, access control, worker host |
+| AWS services (manual) | ECR, ECS Fargate, Lambda, CloudWatch | Event-driven container flow and logging |
+
+---
+
+## 4. Folder Structure
+
+```text
+K-mean-clustering-project/
+├── main.py              # S3 image-processing worker (entry point)
+├── preprocessor.py      # Image loading and pixel-matrix preparation
+├── model.py             # Clustering, k evaluation and selection
+├── reconstructor.py     # Rebuilds the compressed image from cluster centers
+├── visualizer.py        # Metric plots
+├── tests/               # Edge cases, integration, model, and preprocessing tests
+├── Dockerfile
+├── .dockerignore
+├── requirements.txt
+└── terraform/
+    ├── providers.tf
+    ├── variables.tf
+    ├── terraform.tfvars
+    ├── .terraform.lock.hcl
+    ├── s3.tf
+    ├── iam.tf
+    └── ec2.tf
+```
+
+---
+
+## 5. How It Works
+
+1. **Input.** An image is placed in the S3 input bucket. The worker receives the bucket and key through CLI flags or environment variables.
+2. **Download.** `main.py` downloads the image into an isolated temporary directory.
+3. **Cluster-count selection.** `MiniBatchKMeans` is fitted for each candidate `k` on a training sample. The elbow method and the Davies-Bouldin index each propose a value, and a documented rule combines them, with a minimum of 6 colors.
+4. **Compression.** The final model is fitted on the complete image pixel matrix, and the image is reconstructed from the cluster centers.
+5. **Output.** The compressed image, metric plots, and a JSON metrics report are uploaded to the S3 output bucket under `images/`, `plots/`, and `metrics/`.
+
+Sections 6 and 7 describe the worker, the selection rule, and the AWS flow in detail.
+
+---
+
+## 6. Model, Worker and Python Pipeline
+
+### 6.1 Image compression worker (`main.py`)
 
 `main.py` runs as a one-shot worker: it downloads an image from S3, processes it, and uploads the results to S3.
 
@@ -116,7 +162,7 @@ Each execution uses its own isolated temporary directory, and S3 access goes thr
 | Metric plots (when `plot_paths` exist) | `image/png` | `plots/<plot_file.name>` |
 | Metrics report | `application/json` | `metrics/<stem>_report.json` |
 
-### 2.2 Clustering and optimal cluster-count selection
+### 6.2 Clustering and optimal cluster-count selection
 
 **Candidate fitting.** For each candidate in `k_values`, `MiniBatchKMeans(n_clusters=k, random_state=42)` is fitted on a training sample, and two scores are computed:
 
@@ -153,9 +199,9 @@ metrics_dict = {
 
 ---
 
-## 3. Containerization, CloudWatch and Architecture Comparison
+## 7. Containerization, CloudWatch and Architecture Comparison
 
-### 3.1 Container build
+### 7.1 Container build
 
 | Item | Value |
 |---|---|
@@ -166,7 +212,7 @@ metrics_dict = {
 | `MPLBACKEND` | `Agg` (headless plotting) |
 | Entrypoint | `python main.py` |
 
-### 3.2 Event-driven flow (manually configured in the AWS Console, `eu-west-3`)
+### 7.2 Event-driven flow (manually configured in the AWS Console, `eu-west-3`)
 
 > **Note.** This flow was configured manually in the AWS Console. It is not yet codified in Terraform.
 
@@ -188,7 +234,7 @@ flowchart LR
 
 **Note:** metrics are written as a JSON report to S3. They are not published as custom CloudWatch metrics.
 
-### 3.3 Terraform IaC vs. AWS Console workflow
+### 7.3 Terraform IaC vs. AWS Console workflow
 
 | Aspect | Terraform IaC (`s3.tf`, `iam.tf`, `ec2.tf`) | AWS Console + Docker / ECR / ECS / Lambda / S3 |
 |---|---|---|
@@ -213,9 +259,9 @@ flowchart LR
 
 ---
 
-## 4. Security, Repository Hygiene and Conclusion
+## 8. Security, Repository Hygiene and Conclusion
 
-### 4.1 Security
+### 8.1 Security
 
 | Control | Detail |
 |---|---|
@@ -223,7 +269,7 @@ flowchart LR
 | Default encryption | `AES256` |
 | Credentials | IAM roles instead of static access keys |
 
-### 4.2 Repository hygiene
+### 8.2 Repository hygiene
 
 | Practice | Detail |
 |---|---|
@@ -234,7 +280,7 @@ flowchart LR
 
 > **Important.** Resources created manually in the Console are not removed by `terraform destroy`. Check for leftover ECR repositories, ECS resources, Lambda functions, and CloudWatch log groups.
 
-### 4.3 Conclusion and next steps
+### 8.3 Conclusion and next steps
 
 The project progressed from a locally tested Python pipeline, to a Docker image, to manual configuration in the AWS Console, and then to Terraform for the core infrastructure. The Python pipeline and the Terraform configuration are implemented. The container, Lambda, and ECS components were explored and configured manually in AWS, but the complete workflow has not yet been automated with Terraform.
 
