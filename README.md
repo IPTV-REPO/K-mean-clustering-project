@@ -200,9 +200,27 @@ metrics_dict = {
 |<img width="437" height="204" alt="Screenshot 2026-12-03 215422" src="https://github.com/user-attachments/assets/dab4a232-9d53-42ed-8ece-f10121154c2f" />
 
 
-- **Metrics context:** Briefly note what `elbow_k` (`10`), `davies_bouldin_k` (`4`), `agreed` (`false`), and `min_davies_bouldin_score` (`~0.706`) show on this sample, and remind readers if array values were read visually from the plot rather than copied from the saved JSON report.
+- **Metrics context:** Briefly note what `elbow_k` (`10`), `davies_bouldin_k` (`4`), `agreed` (`false`), and `min_davies_bouldin_score` (`~0.706`) show on this sample.
 ---
+| Original image | Compressed image (`k = 10`) |
+| --- | --- |
+|  <img width="2946" height="2105" alt="5" src="https://github.com/user-attachments/assets/58e2eb0e-aee7-4d7e-a11f-7bb442a4108e" />|<img width="2946" height="2105" alt="compressed_5" src="https://github.com/user-attachments/assets/c271f61c-33dc-4883-8e24-619c6b79dee3" />|
 
+- **Compression summary:** Compare the original (`5.webp`) vs. compressed (`compressed_5.webp`) file size/palette reduction and note that `optimal_k = 10` was selected for this sample.
+
+| Evaluation curves | 3D cluster visualization |
+| --- | --- |
+| <img width="1000" height="400" alt="5_curves" src="https://github.com/user-attachments/assets/b41bc097-50a7-4249-892b-f4b6760c12e5" />| <img width="640" height="480" alt="5_3d_clusters" src="https://github.com/user-attachments/assets/a8e84636-221f-4ba1-a679-d2a901e0b562" />
+ 
+
+| Metric key  Sample `5.webp` value  Notes / interpretation |
+| --- |
+|<img width="416" height="208" alt="Screenshot 2026-12-03 220606" src="https://github.com/user-attachments/assets/6c76a248-bce4-4954-a3f4-31655610c654" />
+
+
+
+- **Metrics context:** Briefly note what `elbow_k` (`10`), `davies_bouldin_k` (`10`), `agreed` (`true`), and `min_davies_bouldin_score` (`~0.707`) show on this sample.
+---
 ## 7. Containerization, CloudWatch and Architecture Comparison
 
 ### 7.1 Container build
