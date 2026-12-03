@@ -50,9 +50,10 @@ The pipeline compresses and quantizes images by reducing them to `k` representat
 ```mermaid
 flowchart LR
     A["1. Python core<br/>and tests"] --> B["2. Docker<br/>containerization"]
-    B --> C["3. AWS Console exploration<br/>(S3, ECR, ECS, Lambda, CloudWatch)"]
-    C --> D["4. Terraform IaC<br/>(S3, IAM, EC2)"]
-    D -.->|next| E["Codify S3 / Lambda / ECS<br/>flow in Terraform"]
+    B --> C["3a. AWS Console exploration<br/>(S3, ECR, ECS, Lambda, CloudWatch)"]
+    B --> D["3b. Terraform IaC<br/>(S3, IAM, EC2)"]
+    C -.-> E["Next: codify the S3 / Lambda /<br/>ECS flow in Terraform"]
+    D -.-> E
 
     classDef python fill:#3776AB,stroke:#285A85,color:#fff
     classDef docker fill:#2496ED,stroke:#1A73BA,color:#fff
