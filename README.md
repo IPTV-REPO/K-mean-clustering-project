@@ -8,7 +8,7 @@ An MLOps and cloud learning project: K-means color quantization with automatic c
 ![Terraform](https://img.shields.io/badge/Terraform-IaC-7B42BC?style=flat-square&logo=terraform&logoColor=white)
 ![AWS](https://img.shields.io/badge/AWS-eu--west--3-FF9900?style=flat-square&logo=amazonwebservices&logoColor=white)
 
-> **Scope.** This is a learning project built over about two months by a 3rd-year engineering student. It is not a production system. This document states explicitly which parts are implemented and tested, which are managed by Terraform, and which were only explored manually in the AWS Console.
+> **Scope.** This is a learning project built over about two months. It is not a production system. This document states which parts are implemented and tested, which are managed by Terraform, and which were configured manually in the AWS Console.
 
 ## Contents
 
@@ -27,10 +27,10 @@ The goal is to compress and quantize images by reducing them to `k` representati
 
 | Component | Status |
 |---|---|
-| K-means pipeline and `k` selection | Implemented and tested locally |
-| Dockerized S3 worker (`main.py`) | Implemented |
+| K-means pipeline and optimal cluster-count selection | Implemented and tested locally |
+| Containerized S3 image-processing worker (`main.py`) | Implemented |
 | Terraform: S3, IAM, security groups, EC2 worker (`eu-west-3`) | Implemented |
-| S3 → Lambda → ECS Fargate (ECR) flow, CloudWatch | Explored manually in the AWS Console; not yet in Terraform |
+| S3 → Lambda → ECS Fargate (ECR) flow, CloudWatch | Manually configured in the AWS Console; not yet in Terraform |
 
 ### Project progression
 
@@ -52,7 +52,7 @@ flowchart LR
 | `main.py` | Entry point and S3 worker |
 | `tests/` | Edge cases, integration, model, and preprocessing tests |
 
-**2. Docker and AWS Console exploration.** The workload was containerized (`Dockerfile`, `.dockerignore`, `requirements.txt`). Cloud orchestration was then explored manually in the AWS Console: S3 buckets, ECR, ECS Fargate, Lambda event triggers, IAM roles, and CloudWatch.
+**2. Docker and AWS Console exploration.** The workload was containerized (`Dockerfile`, `.dockerignore`, `requirements.txt`). Cloud orchestration was then configured manually in the AWS Console: S3 buckets, ECR, ECS Fargate, Lambda event triggers, IAM roles, and CloudWatch.
 
 **3. Terraform IaC (`terraform/`).** Core infrastructure in `eu-west-3` was codified to provision and tear down S3 buckets, IAM roles and policies, security groups, and an EC2 worker:
 
@@ -71,10 +71,9 @@ terraform/
 
 | Topic | Detail |
 |---|---|
-| Timeline | Built and learned over about two months. |
 | AI assistance | AI was used to help scaffold the Terraform while learning IaC concepts. |
 | Managed by Terraform | S3 buckets, IAM roles and policies, security groups, EC2 worker. |
-| Explored in the Console only | ECR, ECS Fargate, Lambda S3 trigger, CloudWatch setup. |
+| Manually configured in the Console only | ECR, ECS Fargate, Lambda S3 trigger, CloudWatch setup. |
 
 ---
 
@@ -117,7 +116,7 @@ Each execution uses its own isolated temporary directory, and S3 access goes thr
 | Metric plots (when `plot_paths` exist) | `image/png` | `plots/<plot_file.name>` |
 | Metrics report | `application/json` | `metrics/<stem>_report.json` |
 
-### 2.2 Clustering and `k` selection
+### 2.2 Clustering and optimal cluster-count selection
 
 **Candidate fitting.** For each candidate in `k_values`, `MiniBatchKMeans(n_clusters=k, random_state=42)` is fitted on a training sample, and two scores are computed:
 
@@ -136,7 +135,7 @@ Each execution uses its own isolated temporary directory, and S3 access goes thr
 | `elbow_k == db_k` | `selected_k = elbow_k`, `agreed = True` |
 | They disagree | `agreed = False`; compute `target_k = (elbow_k + db_k) / 2.0`, find the candidate(s) in `k_values` closest to `target_k`, and pick `max(closest_candidates)` |
 
-A minimum floor is then applied: `optimal_k = max(selected_k, 6)`. The final `MiniBatchKMeans` model is fitted on the full pixel matrix.
+A minimum floor is then applied: `optimal_k = max(selected_k, 6)`. The final `MiniBatchKMeans` model is fitted on the complete image pixel matrix.
 
 **Returned values.** The pipeline returns the reconstructed image(s), the plots, and a `metrics_dict`:
 
@@ -165,11 +164,11 @@ metrics_dict = {
 | `PYTHONDONTWRITEBYTECODE` | `1` |
 | `PYTHONUNBUFFERED` | `1` (logs stream directly to stdout, which suits CloudWatch) |
 | `MPLBACKEND` | `Agg` (headless plotting) |
-| Entrypoint | `python main.py` (the `Dockerfile` uses the JSON array form `["python", "main.py"]`, with comma-separated entries) |
+| Entrypoint | `python main.py` |
 
-### 3.2 Event-driven flow (AWS Console exploration, `eu-west-3`)
+### 3.2 Event-driven flow (manually configured in the AWS Console, `eu-west-3`)
 
-> **Note.** This flow was built and tested manually in the AWS Console. It is not yet codified in Terraform.
+> **Note.** This flow was configured manually in the AWS Console. It is not yet codified in Terraform.
 
 ```mermaid
 flowchart LR
@@ -183,14 +182,11 @@ flowchart LR
 
 1. An image is uploaded to the S3 input bucket.
 2. The upload (`s3:ObjectCreated:*`) triggers a Lambda function.
-3. Lambda invokes the containerized worker, for example on ECS Fargate using an image from ECR.
-4. The container runs `main.py` and writes outputs to the S3 output bucket under `images/`, `plots/`, and `metrics/`.
+3. Lambda triggers the processing job on ECS Fargate, using an image from ECR.
+4. ECS Fargate launches the containerized worker, which runs `main.py` and writes outputs to the S3 output bucket under `images/`, `plots/`, and `metrics/`.
 5. Amazon CloudWatch collects logs and supports monitoring and debugging of failed or successful runs.
 
-**Clarifications:**
-
-- Metrics are written as a JSON report to S3. They are not published as custom CloudWatch metrics.
-- The original architecture diagram was AI-generated and contains minor synthetic text quirks. It illustrates the flow and is not a precise specification.
+**Note:** metrics are written as a JSON report to S3. They are not published as custom CloudWatch metrics.
 
 ### 3.3 Terraform IaC vs. AWS Console workflow
 
@@ -201,7 +197,7 @@ flowchart LR
 | Auditability | Reviewable in Git | Depends on documentation and memory |
 | Learning value | IaC concepts, state, plan and apply | Understanding the services and how they connect |
 | Architecture | S3, IAM, security groups, EC2 worker | Event-driven: S3 → Lambda → ECS Fargate (ECR) → S3, with CloudWatch logs |
-| Current status | Implemented | Explored manually |
+| Current status | Implemented | Manually configured |
 
 **Why Terraform is the better fit today**
 
@@ -240,6 +236,6 @@ flowchart LR
 
 ### 4.3 Conclusion and next steps
 
-Over two months, this project moved from a locally tested Python pipeline, to a Docker image, to hands-on AWS Console exploration, and then to Terraform for the core infrastructure. The Python pipeline and the Terraform configuration are implemented. The container, Lambda, and ECS flow is understood and tested manually but not automated. The main takeaway for me as a 3rd-year student was seeing how the pieces fit together, and why infrastructure as code matters once you have configured things by hand.
+The project progressed from a locally tested Python pipeline, to a Docker image, to manual configuration in the AWS Console, and then to Terraform for the core infrastructure. The Python pipeline and the Terraform configuration are implemented. The container, Lambda, and ECS components were explored and configured manually in AWS, but the complete workflow has not yet been automated with Terraform.
 
 **Next milestone:** codify the containerized S3 → Lambda → ECS Fargate (ECR) flow, including the CloudWatch log configuration, in Terraform, so the full event-driven architecture can be created and destroyed from code.
