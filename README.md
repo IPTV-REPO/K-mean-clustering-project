@@ -38,14 +38,7 @@ This project is intended to:
 
 The pipeline compresses and quantizes images by reducing them to `k` representative colors and evaluates which cluster count works best. It runs locally, in a container, and as part of AWS infrastructure explored in two ways: manually in the Console, and through Terraform.
 
-### Status at a glance
 
-| Component | Status |
-|---|---|
-| K-means pipeline and optimal cluster-count selection | Implemented and tested locally |
-| Containerized S3 image-processing worker (`main.py`) | Implemented |
-| Terraform: S3, IAM, security groups, EC2 worker (`eu-west-3`) | Implemented |
-| S3 → Lambda → ECS Fargate (ECR) flow, CloudWatch | Manually configured in the AWS Console; not yet in Terraform |
 
 ### Project progression
 
