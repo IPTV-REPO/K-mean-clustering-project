@@ -250,10 +250,14 @@ flowchart LR
 
 1. An image is uploaded to the S3 input bucket.
  <img width="830" height="452" alt="Screenshot 2026-12-01 132228" src="https://github.com/user-attachments/assets/2f3d9720-1046-44f4-86ba-9edc22cdbffc" />
+ 
 2. The upload (`s3:ObjectCreated:*`) triggers a Lambda function.
 <img width="1359" height="457" alt="Screenshot 2026-12-03 222155" src="https://github.com/user-attachments/assets/ebe39d64-6180-45ac-bedf-08abeb233c07" />
+
 3. Lambda triggers the processing job on ECS Fargate, using an image from ECR.
+
 4. ECS Fargate launches the containerized worker, which runs `main.py` and writes outputs to the S3 output bucket under `images/`, `plots/`, and `metrics/`.
+
 5. Amazon CloudWatch collects logs and supports monitoring and debugging of failed or successful runs.
 <img width="1332" height="534" alt="Screenshot 2026-12-03 222842" src="https://github.com/user-attachments/assets/d040ba71-57a7-4024-8f9c-a80eb8eb50d9" />
 <img width="1408" height="768" alt="Gemini_Generated_Image_u0b1lfu0b1lfu0b1" src="https://github.com/user-attachments/assets/d85c7d88-bd7e-4e4f-b383-3f09b8e83708" />
