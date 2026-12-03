@@ -182,7 +182,19 @@ metrics_dict = {
     "db_scores": ...,
 }
 ```
+### 6.3 Sample outputs and evaluation visuals
 
+| Original image | Compressed image (`k = <optimal_k>`) |
+|---|---|
+| ![Original image](assets/raw_sample.jpg) | ![Compressed image](assets/compressed_sample.jpg) |
+
+- **Compression summary:** Mention original vs. compressed size/palette reduction and the `optimal_k` selected for this sample.
+
+| Evaluation curves | 3D cluster visualization |
+|---|---|
+| ![Elbow and Davies-Bouldin curves](assets/evaluation_curves.png) | ![3D RGB clusters](assets/clusters_3d.png) |
+
+- **Metrics context:** Briefly note what `elbow_k`, `davies_bouldin_k`, `agreed`, and `min_davies_bouldin_score` show on this sample.
 ---
 
 ## 7. Containerization, CloudWatch and Architecture Comparison
