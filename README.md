@@ -238,28 +238,13 @@ flowchart LR
 
 **Note:** metrics are written as a JSON report to S3. They are not published as custom CloudWatch metrics.
 
-### 7.3 Terraform IaC vs. AWS Console workflow
-
-| Aspect | Terraform IaC (`s3.tf`, `iam.tf`, `ec2.tf`) | AWS Console + Docker / ECR / ECS / Lambda / S3 |
-|---|---|---|
-| Reproducibility | High: the same code produces the same infrastructure | Low: manual steps are hard to repeat exactly |
-| Cleanup | `terraform destroy` | Manual; easy to leave resources behind |
-| Auditability | Reviewable in Git | Depends on documentation and memory |
-| Learning value | IaC concepts, state, plan and apply | Understanding the services and how they connect |
-| Architecture | S3, IAM, security groups, EC2 worker | Event-driven: S3 → Lambda → ECS Fargate (ECR) → S3, with CloudWatch logs |
-| Current status | Implemented | Manually configured |
+### 7.3 Terraform Infrastructure (`eu-west-3`)
 
 **Why Terraform is the better fit today**
 
 - Infrastructure in `eu-west-3` can be created and torn down reproducibly.
 - `terraform destroy` makes cleanup predictable and helps control cost.
 - S3 buckets must be emptied before destroy; otherwise AWS returns `BucketNotEmpty`.
-
-**Why the container flow is the target architecture**
-
-- It is event-driven and scales per upload, with no always-on instance.
-- It fits the containerized worker well.
-- It becomes most valuable once ECR, ECS, Lambda, and the S3 trigger are codified in Terraform.
 
 ---
 
