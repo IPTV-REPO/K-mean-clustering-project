@@ -53,13 +53,7 @@ flowchart LR
 2. **Docker and AWS Console exploration.** The workload was containerized. Cloud orchestration was then configured manually in the AWS Console: S3 buckets, ECR, ECS Fargate, Lambda event triggers, IAM roles, and CloudWatch.
 3. **Terraform IaC.** Core infrastructure in `eu-west-3` was codified to provision and tear down S3 buckets, IAM roles and policies, security groups, and an EC2 worker.
 
-### Transparency
 
-| Topic | Detail |
-|---|---|
-| AI assistance | AI was used to help scaffold the Terraform while learning IaC concepts. |
-| Managed by Terraform | S3 buckets, IAM roles and policies, security groups, EC2 worker. |
-| Manually configured in the Console only | ECR, ECS Fargate, Lambda S3 trigger, CloudWatch setup. |
 
 ---
 
@@ -74,7 +68,7 @@ flowchart LR
 | Containers | Docker | Packaging the worker |
 | Infrastructure as code | Terraform (`eu-west-3`) | S3, IAM, security groups, EC2 worker |
 | AWS services (Terraform) | S3, IAM, EC2 | Storage, access control, worker host |
-| AWS services (manual) | ECR, ECS Fargate, Lambda, CloudWatch | Event-driven container flow and logging |
+| AWS services (manual) |  S3, ECR, ECS Fargate, Lambda, CloudWatch | Event-driven container flow and logging |
 
 ---
 
