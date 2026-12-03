@@ -51,8 +51,8 @@ The pipeline compresses and quantizes images by reducing them to `k` representat
 flowchart LR
     A["1. Python core<br/>and tests"] --> B["2. Docker<br/>containerization"]
     B --> C["3a. AWS Console exploration<br/>(S3, ECR, ECS, Lambda, CloudWatch)"]
-    D -.-> |next|E["Next: codify the S3 / Lambda /<br/>ECS flow in Terraform"]
-    
+    B --> D["3b. Terraform IaC<br/>(S3, IAM, EC2)"]
+    D -.-> E["Next: codify the S3 / Lambda /<br/>ECS flow in Terraform"]
 
     classDef python fill:#3776AB,stroke:#285A85,color:#fff
     classDef docker fill:#2496ED,stroke:#1A73BA,color:#fff
