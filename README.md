@@ -216,7 +216,7 @@ metrics_dict = {
 ```
 ### 6.3 Sample outputs and evaluation visuals
 
-| Original image | Compressed image (`k = <optimal_k>`) |
+
 | Original image | Compressed image (`k = 8`) |
 | --- | --- |
 | <img width="500" height="504" alt="Original sample image 4" src="https://github.com/user-attachments/assets/a30f8024-8ada-4f48-a9b0-c22cb94047a1" /> | <img width="496" height="500" alt="Compressed sample image compressed_4" src="https://github.com/user-attachments/assets/fa137502-8b23-47b9-9a2b-5cd95e2c4845" /> |
@@ -234,11 +234,11 @@ metrics_dict = {
 
 - **Metrics context:** Briefly note what `elbow_k` (`10`), `davies_bouldin_k` (`4`), `agreed` (`false`), and `min_davies_bouldin_score` (`~0.706`) show on this sample.
 ---
-| Original image | Compressed image (`k = 10`) |
+| Original image Size=447.0 KB | Compressed image (`k = 10`) Size=8.06 KB |
 | --- | --- |
 |  <img width="2946" height="2105" alt="5" src="https://github.com/user-attachments/assets/58e2eb0e-aee7-4d7e-a11f-7bb442a4108e" />|<img width="2946" height="2105" alt="compressed_5" src="https://github.com/user-attachments/assets/c271f61c-33dc-4883-8e24-619c6b79dee3" />|
 
-- **Compression summary:** Compare the original (`5.webp`) vs. compressed (`compressed_5.webp`) file size/palette reduction and note that `optimal_k = 10` was selected for this sample.
+- **Compression summary:** Compare the original (`5.jpg`) vs. compressed (`compressed_5.jpg`) file size/palette reduction and note that `optimal_k = 10` was selected for this sample.
 
 | Evaluation curves | 3D cluster visualization |
 | --- | --- |
